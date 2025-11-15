@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Editkaro.in — Video Portfolio</title>
+  <meta name="description" content="Portfolio page for Editkaro.in — social media marketing & video editing agency. Filterable gallery with video lightbox and responsive layout." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#071026; --card:#0f1b2b; --muted:#9fb0c8; --accent:#00e0d6; --glass: rgba(255,255,255,0.04);
+      --radius:14px; --gap:18px; --maxw:1200px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;color:#e6f0f6;background:linear-gradient(180deg,#031026 0%, #071026 60%);}
+    .wrap{max-width:var(--maxw);margin:36px auto;padding:24px}
+
+    header{display:flex;align-items:center;gap:18px;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#4b8cff);display:flex;align-items:center;justify-content:center;font-weight:800;color:#042;box-shadow:0 6px 18px rgba(0,0,0,0.5)}
+    h1{margin:0;font-size:20px;line-height:1;color:white}
+    p.lead{margin:2px 0 0;font-size:13px;color:var(--muted)}
+
+    /* hero */
+    .hero{margin-top:22px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:20px;border-radius:16px;display:grid;grid-template-columns:1fr 340px;gap:18px}
+    .intro{padding:12px}
+    .intro h2{margin:0 0 8px;font-size:24px}
+    .intro p{color:var(--muted);margin:0 0 12px}
+    .cta{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;color:#022;box-shadow:0 8px 24px rgba(0,224,214,0.08);}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);font-weight:600}
+
+    .hero-right{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+    .stats{display:flex;gap:12px}
+    .stat{background:var(--glass);padding:10px 14px;border-radius:10px;text-align:center}
+    .stat strong{display:block;color:white}
+    .stat small{color:var(--muted)}
+
+    /* filters */
+    .filters{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+    .filter-btn{padding:8px 12px;border-radius:999px;border:none;background:transparent;color:var(--muted);cursor:pointer;box-shadow:inset 0 -20px 0 rgba(0,0,0,0.08);transition:all .22s}
+    .filter-btn.active{background:linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));color:white;transform:translateY(-2px)}
+
+    /* gallery */
+    .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-top:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:0;border-radius:12px;overflow:hidden;position:relative;cursor:pointer;box-shadow:0 8px 30px rgba(2,8,23,0.6);transition:transform .25s}
+    .card:hover{transform:translateY(-6px)}
+    .thumb{position:relative;padding-top:56.25%;background:#000}
+    .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .card .meta{padding:12px}
+    .title{font-weight:700;color:white;margin:0 0 6px;font-size:15px}
+    .cat{font-size:12px;color:var(--muted)}
+    .play{position:absolute;left:12px;bottom:12px;background:linear-gradient(90deg,var(--accent),#8e5bff);border-radius:999px;padding:10px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 26px rgba(0,0,0,0.45)}
+    .play svg{width:18px;height:18px}
+
+    /* overlay tags */
+    .tag{position:absolute;right:12px;top:12px;background:rgba(0,0,0,0.45);padding:6px 8px;border-radius:8px;font-size:12px;color:var(--muted)}
+
+    /* modal */
+    .modal{position:fixed;inset:0;background:rgba(2,8,23,0.7);display:none;align-items:center;justify-content:center;padding:22px;z-index:60}
+    .modal.open{display:flex}
+    .modal .player{width:min(1100px,98%);max-height:90vh;background:#000;border-radius:12px;overflow:hidden}
+    .modal .player iframe{width:100%;height:60vh;border:0}
+    .modal .meta{padding:12px;background:linear-gradient(180deg,#071026, #041023);display:flex;align-items:center;justify-content:space-between}
+    .close{background:transparent;border:0;color:var(--muted);font-weight:700;cursor:pointer}
+
+    /* responsive */
+    @media (max-width:1000px){
+      .hero{grid-template-columns:1fr 220px}
+      .gallery{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:640px){
+      .wrap{padding:12px}
+      .hero{grid-template-columns:1fr;gap:12px}
+      .hero-right{align-items:flex-start}
+      .gallery{grid-template-columns:1fr}
+      .brand h1{font-size:16px}
+      .logo{width:46px;height:46px}
+    }
+
+    /* subtle entrance animation */
+    .card{opacity:0;transform:translateY(10px);animation:cardIn .5s forwards}
+    .card:nth-child(1){animation-delay:.05s}.card:nth-child(2){animation-delay:.09s}.card:nth-child(3){animation-delay:.13s}
+    .card:nth-child(4){animation-delay:.17s}.card:nth-child(5){animation-delay:.21s}.card:nth-child(6){animation-delay:.25s}
+    @keyframes cardIn{to{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Landing Page -->
+<section id="landing" style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;">
+  <h1 style="font-size:42px;color:white;margin:0 0 12px;font-weight:800;">Editkaro.in</h1>
+  <p style="color:var(--muted);font-size:18px;max-width:600px;line-height:1.5;">
+    Professional Video Editing & Social Media Marketing — Short Reels, Cinematic Ads, Color Grading, Gaming Edits & More.
+  </p>
+  <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Explore</button>
+    <button class="btn ghost" onclick="document.getElementById('gallery').scrollIntoView({behavior:'smooth'})">View Portfolio</button>
+  </div>
+</section>
+
+<header>
+      <div class="brand">
+        <div class="logo">EK</div>
+        <div>
+          <h1>Editkaro.in</h1>
+          <p class="lead">Social media marketing & video editing — short reels to cinematic ads</p>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <small style="color:var(--muted)">Showcase • Filters • Lightbox</small>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="intro">
+        <h2>Selected Works — Showcasing categories & editing styles</h2>
+        <p>Explore our recent projects: short-form reels, long-form storytelling, gaming edits, football highlights, eCommerce ads and more. Click any thumbnail to preview.</p>
+
+        <div class="filters" id="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="short">Short-form</button>
+          <button class="filter-btn" data-filter="long">Long-form</button>
+          <button class="filter-btn" data-filter="gaming">Gaming</button>
+          <button class="filter-btn" data-filter="football">Football</button>
+          <button class="filter-btn" data-filter="ecom">eCommerce</button>
+          <button class="filter-btn" data-filter="doc">Documentary</button>
+          <button class="filter-btn" data-filter="color">Color-grading</button>
+          <button class="filter-btn" data-filter="anime">Anime</button>
+          <button class="filter-btn" data-filter="ads">Ads</button>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <button class="btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Contact</button>
+          <button class="btn ghost" onclick="scrollToGallery()">View Gallery</button>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="stats">
+          <div class="stat"><strong>1.2K+</strong><small>Projects</small></div>
+          <div class="stat"><strong>95%</strong><small>Client Retention</small></div>
+          <div class="stat"><strong>4.9</strong><small>Avg Rating</small></div>
+        </div>
+        <div style="margin-top:12px;background:linear-gradient(90deg, rgba(255,255,255,0.03), transparent);padding:12px;border-radius:12px;width:100%">
+          <small style="color:var(--muted)">Pro tip:</small>
+          <p style="margin:6px 0 0;color:var(--muted);font-size:13px">Use filters to focus on category — then click a card to open preview with playback and details.</p>
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <div id="gallery" class="gallery" aria-live="polite">
+
+        <!-- Cards: each has data-cat and data-video (YouTube id) -->
+        <!-- Replace video IDs with real project IDs from Editkaro.in -->
+
+        <article class="card" data-cat="short" data-title="Viral Short — Dance Reel" data-video="YbJOTdZBX1g">
+          <div class="thumb">
+            <img loading="lazy" src="https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg" alt="Dance reel thumbnail">
+            <div class="tag">Short</div>
+            <div class="play" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3v18l15-9L5 3z" fill="#021"/></svg>
+            </div>
+          </div>
+          <div class="meta">
+            <h3 class="title">Viral Short — Dance Reel</h3>
+            <div class="cat">Short-form • 0:30</div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="ecom" data-title="Product Ad — Apparel" data-video="JGwWNGJdvx8">
+          <div class="thumb">
+            <img loading="lazy" src="https://img.youtube.com/vi/3JZ_D3ELwOQ/hqdefault.jpg" alt="Product apparel">
+            <div class="tag">eCom</div>
+            <div class="play" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3v18l15-9L5 3z" fill="#021"/></svg>
+            </div>
+          </div>
+          <div class="meta">
+            <h3 class="title">Product Ad — Apparel</h3>
+            <div class="cat">eCommerce • 0:45</div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="gaming" data-title="FPS Montage — Highlights" data-video="wXhTHyIgQ_U">
+          <div class="thumb">
+            <img loading="lazy" src="https://img.youtube.com/vi/tVj0ZTS4WF4/hqdefault.jpg" alt="Gaming montage">
+            <div class="tag">Gaming</div>
+            <div class="play" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3v18l15-9L5 3z" fill="#021"/></svg>
+            </div>
+          </div>
+          <div class="meta">
+            <h3 class="title">FPS Montage — Highlights</h3>
+            <div class="cat">Gaming • 1:20</div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="football" data-title="Football Edit — Goal Compilation" data-video="aqz-KE-bpKQ">
+          <div class="thumb">
+            <img loading="lazy" src="https://img.youtube.com/vi/9bZkp7q19f0/hqdefault.jpg" alt="Football edit">
+            <div class="tag">Football</div>
+            <div class="play" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3v18l15-9L5 3z" fill="#021"/></svg>
+            </div>
+          </div>
+          <div class="meta">
+            <h3 class="title">Football Edit — Goal Compilation</h3>
+            <div class="cat">Football • 1:10</div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="doc" data-title="Documentary — Street Stories" data-video="gGdGFtwCNBE">
+          <div class="thumb">
+            <img loading="lazy" src="https://img.youtube.com/vi/V-_O7nl0Ii0/hqdefault.jpg" alt="Documentary thumb">
+            <div class="tag">Doc</div>
+            <div class="play" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3v18l15-9L5 3z" fill="#021"/></svg>
+            </div>
+          </div>
+          <div class="meta">
+            <h3 class="title">Documentary — Street Stories</h3>
+            <div class="cat">Documentary • 8:35</div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="color" data-title="Color Grade — Cinematic LUT" data-video="hTWKbfoikeg">
+          <div class="thumb">
+            <img loading="lazy" src="https://img.youtube.com/vi/kXYiU_JCYtU/hqdefault.jpg" alt="Color grading">
+            <div class="tag">Color</div>
+            <div class="play" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3v18l15-9L5 3z" fill="#021"/></svg>
+            </div>
+          </div>
+          <div class="meta">
+            <h3 class="title">Color Grade — Cinematic LUT</h3>
+            <div class="cat">Color-grading • 0:55</div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="anime" data-title="Anime Edit — Slow Motion" data-video="C0DPdy98e4c">
+          <div class="thumb">
+            <img loading="lazy" src="https://img.youtube.com/vi/60ItHLz5WEA/hqdefault.jpg" alt="Anime edit">
+            <div class="tag">Anime</div>
+            <div class="play" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3v18l15-9L5 3z" fill="#021"/></svg>
+            </div>
+          </div>
+          <div class="meta">
+            <h3 class="title">Anime Edit — Slow Motion</h3>
+            <div class="cat">Anime • 0:40</div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="ads" data-title="Ad — Mobility App" data-video="Zi_XLOBDo_Y">
+          <div class="thumb">
+            <img loading="lazy" src="https://img.youtube.com/vi/RgKAFK5djSk/hqdefault.jpg" alt="Ad mobility">
+            <div class="tag">Ads</div>
+            <div class="play" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3v18l15-9L5 3z" fill="#021"/></svg>
+            </div>
+          </div>
+          <div class="meta">
+            <h3 class="title">Ad — Mobility App</h3>
+            <div class="cat">Ad • 0:30</div>
+          </div>
+        </article>
+
+      </div>
+    </main>
+
+    <!-- About Section -->
+    <section id="about" style="margin-top:40px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));padding:24px;border-radius:16px;">
+      <h2 style="color:white;margin-top:0;font-size:24px">About Editkaro.in</h2>
+      <p style="color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:0;">
+        Editkaro.in is a dedicated social media marketing and professional video editing agency
+        delivering high-quality content across multiple niches — short-form reels, cinematic ads,
+        eCommerce creatives, gaming edits, documentaries, color grading and more. Our team focuses
+        on fast delivery, creative storytelling, and performance-driven editing that helps brands
+        grow online.
+      </p>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" style="margin-top:40px;margin-bottom:40px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));padding:24px;border-radius:16px;">
+      <h2 style="color:white;margin-top:0;font-size:24px">Contact Us</h2>
+      <p style="color:var(--muted);font-size:15px;line-height:1.6;">Have a project in mind? Let's work together!</p>
+
+      <form style="display:grid;gap:14px;max-width:500px;">
+        <input type="text" placeholder="Your Name" required style="padding:12px;border-radius:10px;border:1px solid #223041;background:rgba(255,255,255,0.04);color:white;">
+        <input type="email" placeholder="Your Email" required style="padding:12px;border-radius:10px;border:1px solid #223041;background:rgba(255,255,255,0.04);color:white;">
+        <textarea placeholder="Your Message" rows="4" required style="padding:12px;border-radius:10px;border:1px solid #223041;background:rgba(255,255,255,0.04);color:white;"></textarea>
+        <button class="btn" type="submit" style="width:max-content;">Send Message</button>
+      </form>
+    </section>
+
+    <!-- lightbox modal -->
+    <div id="modal" class="modal" role="dialog" aria-hidden="true">
+      <div class="player" role="document">
+        <iframe id="playerFrame" src="" title="Video preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <div class="meta">
+          <div id="modalTitle" style="color:white;font-weight:700">Title</div>
+          <div>
+            <button class="close" id="closeBtn">Close ✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Helpers
+    const gallery = document.getElementById('gallery');
+    const filters = document.getElementById('filters');
+    const modal = document.getElementById('modal');
+    const playerFrame = document.getElementById('playerFrame');
+    const modalTitle = document.getElementById('modalTitle');
+    const closeBtn = document.getElementById('closeBtn');
+
+    // Filter behaviour
+    filters.addEventListener('click', (e)=>{
+      const btn = e.target.closest('.filter-btn');
+      if(!btn) return;
+      Array.from(filters.querySelectorAll('.filter-btn')).forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      filterGallery(filter);
+    });
+
+    function filterGallery(filter){
+      const cards = Array.from(gallery.querySelectorAll('.card'));
+      cards.forEach(card=>{
+        const cat = card.dataset.cat;
+        if(filter==='all' || cat===filter){
+          card.style.display='block';
+        } else {
+          card.style.display='none';
+        }
+      });
+    }
+
+    // Click to open modal and play video
+    gallery.addEventListener('click', (e)=>{
+      const card = e.target.closest('.card');
+      if(!card) return;
+      const id = card.dataset.video;
+      const title = card.dataset.title || 'Editkaro preview';
+      openModalWithVideo(id, title);
+    });
+
+    function openModalWithVideo(youtubeId, title){
+      // Use privacy-enhanced embed
+      const url = `https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&autoplay=1&modestbranding=1`;
+      playerFrame.src = url;
+      modalTitle.textContent = title;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      // trap focus briefly (simple)
+      closeBtn.focus();
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+
+    function closeModal(){
+      playerFrame.src = '';
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    // small helper to jump to gallery
+    function scrollToGallery(){
+      document.getElementById('gallery').scrollIntoView({behavior:'smooth'});
+    }
+
+    // Accessibility / progressive enhancement: allow keyboard enter on cards
+    Array.from(gallery.querySelectorAll('.card')).forEach(card=>{
+      card.tabIndex = 0;
+      card.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ card.click(); } });
+    });
+
+    // Mobile: turn filter into select if width small
+    function adaptFilters(){
+      if(window.innerWidth < 520 && !document.getElementById('mobileFilter')){
+        const btns = Array.from(filters.querySelectorAll('.filter-btn'));
+        const select = document.createElement('select'); select.id='mobileFilter';
+        btns.forEach(b=>{
+          const opt = document.createElement('option'); opt.value = b.dataset.filter; opt.textContent = b.textContent;
+          if(b.classList.contains('active')) opt.selected=true;
+          select.appendChild(opt);
+        });
+        select.addEventListener('change', ()=>{ filterGallery(select.value); btns.forEach(b=>b.classList.remove('active')); const active = btns.find(x=>x.dataset.filter===select.value); if(active) active.classList.add('active'); });
+        filters.style.display='flex';
+        filters.appendChild(select);
+      } else {
+        const select = document.getElementById('mobileFilter'); if(select) select.remove();
+      }
+    }
+    window.addEventListener('resize', adaptFilters); adaptFilters();
+
+  </script>
+</body>
+</html>
